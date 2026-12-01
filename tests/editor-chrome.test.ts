@@ -53,7 +53,7 @@ test("does not mutate a frozen readonly frame returned by the base editor", () =
 	assert.notEqual(lines, frame, "chrome must return a new array");
 	assert.equal(lines.length, 3);
 	assert.equal(lines[1], "hello", "content lines pass through unchanged");
-	assert.ok(lines[0].includes(ESC), "top border is colorized");
+	assert.ok(lines[0].startsWith(`${ESC}[38;2;`), "top border glyphs are colorized");
 	assert.ok(stripAnsi(lines[0]).endsWith(" demo "), "top border carries the session badge");
 	assert.equal(visibleWidth(lines[0]), WIDTH, "badge keeps the top border at full width");
 	assert.ok(lines[2].includes(`${ESC}[38;2;`), "bottom border is colorized");
