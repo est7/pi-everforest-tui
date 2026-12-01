@@ -81,3 +81,17 @@ test("handles single-line and empty frames without mutation", () => {
 	const empty = Object.freeze([] as string[]);
 	assert.deepEqual(renderChrome(empty).editor.render(WIDTH), []);
 });
+
+test("sizes the session badge to wide terminals and marks truncation with an ellipsis", () => {
+	const width = 150;
+	const border = "─".repeat(width);
+	const name = "implementer(pi-01) | [1st-pi-curate-extensions] 1st-pi-curate-extensions";
+	const frame = Object.freeze([border, "hello", border]);
+
+	const lines = renderChrome(frame, name).editor.render(width);
+	const top = stripAnsi(lines[0]);
+
+	assert.equal(visibleWidth(lines[0]), width, "badge keeps the top border at full width");
+	assert.ok(top.endsWith(" implementer(pi-01) | [1st-pi-curate-extensions] 1st-pi-cura… "), top);
+	assert.equal(top.includes("[0m"), false, "no reset leaks into the badge");
+});

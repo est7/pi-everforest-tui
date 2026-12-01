@@ -84,7 +84,7 @@ Reset all enhancements:
 - `indicator` installs an Everforest pulse with phase-aware working messages for thinking and active tools.
 - `status` shows only active working, thinking, and tool-use phases; idle stays quiet and model metadata remains in the main footer.
 - `footer` installs a responsive cockpit with project, Git branch, model/context window, context usage, token/cost totals, and whole-segment extension status fitting.
-- `rainbow` paints the editor's top and bottom border with a continuous Everforest red-to-purple gradient. When the session has a name, it appears as an accent badge at the top-right of the editor; unnamed sessions show no badge. The wrapper composes with an existing custom editor and restores it only while Everforest still owns the editor surface.
+- `rainbow` paints the editor's top and bottom border with a continuous Everforest red-to-purple gradient. When the session has a name, it appears as an accent badge at the top-right of the editor, using up to half the editor width (at most 60 columns) and ending in `…` when the name is cut; unnamed sessions show no badge. The wrapper composes with an existing custom editor and restores it only while Everforest still owns the editor surface.
 
 Preview the active theme's semantic palette, Markdown, tool states, diffs, syntax, and thinking levels:
 
