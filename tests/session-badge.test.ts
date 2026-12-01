@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { CURSOR_MARKER, visibleWidth } from "@earendil-works/pi-tui";
 import {
 	SESSION_BADGE_MAX_NAME_WIDTH,
 	sessionBadgeLabel,
@@ -13,6 +13,7 @@ const REX_NAME = "implementer(pi-01) | [1st-pi-curate-extensions] 1st-pi-curate-
 function assertPlain(label: string): void {
 	assert.equal(label.includes(ESC), false, `label leaks an escape: ${JSON.stringify(label)}`);
 	assert.equal(label.includes("[0m"), false, `label leaks a reset: ${JSON.stringify(label)}`);
+	assert.equal(/[\u0000-\u001f\u007f-\u009f]/.test(label), false, `label leaks a control: ${JSON.stringify(label)}`);
 }
 
 test("keeps a short session name unchanged", () => {
@@ -49,6 +50,14 @@ test("strips escapes already present in the session name", () => {
 	const label = sessionBadgeLabel(`${ESC}[31m${REX_NAME}${ESC}[0m`, 10);
 	assertPlain(label);
 	assert.equal(label, "implement…");
+});
+
+test("strips Pi's APC cursor marker, OSC links, and stray controls", () => {
+	const label = sessionBadgeLabel(`session-name-${CURSOR_MARKER}tail`, 60);
+	assertPlain(label);
+	assert.equal(label, "session-name-tail");
+	assert.equal(sessionBadgeLabel(`${ESC}]8;;https://x.test${ESC}\\link${ESC}]8;;${ESC}\\`, 24), "link");
+	assert.equal(sessionBadgeLabel(`a\x07b${ESC}c\x9bd`, 24), "abcd");
 });
 
 test("stays within very narrow widths", () => {
