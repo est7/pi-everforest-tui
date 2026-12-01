@@ -336,22 +336,24 @@ function getEverforestEditorBase(factory: EditorFactory | undefined): EditorFact
   return (factory as TaggedEditorFactory | undefined)?.[EVERFOREST_EDITOR_BASE];
 }
 
-function createEverforestEditorFactory(ctx: ExtensionContext, baseFactory: EditorFactory | undefined): TaggedEditorFactory {
+export function createEverforestEditorFactory(ctx: ExtensionContext, baseFactory: EditorFactory | undefined): TaggedEditorFactory {
   const factory = ((tui, editorTheme, keybindings) => {
     const editor = baseFactory?.(tui, editorTheme, keybindings) ?? new CustomEditor(tui, editorTheme, keybindings);
     const render = editor.render.bind(editor);
-    editor.render = (width: number) => {
+    // Pi 1.6+ returns readonly frames that the base editor may cache and reuse,
+    // so the chrome builds a new array instead of patching the base frame.
+    editor.render = (width: number): readonly string[] => {
       const lines = render(width);
       if (lines.length === 0) return lines;
       const activeTheme = ctx.ui.theme;
       const topBorder = colorizeBorder(activeTheme, lines[0]);
       const name = sanitizeSingleLine(ctx.sessionManager.getSessionName() ?? "");
       const badge = sessionBadge(activeTheme, name, width);
-      lines[0] = badge
+      const top = badge
         ? `${truncateToWidth(topBorder, Math.max(0, width - visibleWidth(badge)), "")}${badge}`
         : topBorder;
-      if (lines.length > 1) lines[lines.length - 1] = colorizeBorder(activeTheme, lines[lines.length - 1]);
-      return lines;
+      if (lines.length === 1) return [top];
+      return [top, ...lines.slice(1, -1), colorizeBorder(activeTheme, lines[lines.length - 1])];
     };
     return editor;
   }) as TaggedEditorFactory;
