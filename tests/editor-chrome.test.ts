@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { visibleWidth } from "@earendil-works/pi-tui";
+import { CURSOR_MARKER, visibleWidth } from "@earendil-works/pi-tui";
 import { createEverforestEditorFactory } from "../extensions/everforest-tui.ts";
 
 type Ctx = Parameters<typeof createEverforestEditorFactory>[0];
@@ -80,4 +80,33 @@ test("handles single-line and empty frames without mutation", () => {
 
 	const empty = Object.freeze([] as string[]);
 	assert.deepEqual(renderChrome(empty).editor.render(WIDTH), []);
+});
+
+test("sizes the session badge to wide terminals and marks truncation with an ellipsis", () => {
+	const width = 150;
+	const border = "─".repeat(width);
+	const name = "implementer(pi-01) | [1st-pi-curate-extensions] 1st-pi-curate-extensions";
+	const frame = Object.freeze([border, "hello", border]);
+
+	const lines = renderChrome(frame, name).editor.render(width);
+	const top = stripAnsi(lines[0]);
+
+	assert.equal(visibleWidth(lines[0]), width, "badge keeps the top border at full width");
+	assert.ok(top.endsWith(" implementer(pi-01) | [1st-pi-curate-extensions] 1st-pi-cura… "), top);
+	assert.equal(top.includes("[0m"), false, "no reset leaks into the badge");
+});
+
+test("keeps Pi's cursor marker out of a wide session badge", () => {
+	const width = 150;
+	const border = "─".repeat(width);
+	const name = `${"session-name-".repeat(3)}${CURSOR_MARKER}${"tail".repeat(10)}`;
+	const frame = Object.freeze([border, "hello", border]);
+
+	const lines = renderChrome(frame, name).editor.render(width);
+	const top = stripAnsi(lines[0]);
+
+	assert.equal(lines[0].includes("\x07"), false, "no raw BEL from a split APC marker");
+	assert.equal(top.includes(ESC), false, "no stray ESC once SGR codes are removed");
+	assert.equal(visibleWidth(lines[0]), width);
+	assert.ok(top.endsWith(` ${"session-name-".repeat(3)}${"tail".repeat(5)}… `), top);
 });
