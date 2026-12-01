@@ -13,7 +13,8 @@ const requiredTokens = [
   "syntaxFunction", "syntaxVariable", "syntaxString", "syntaxNumber", "syntaxType", "syntaxOperator", "syntaxPunctuation",
   "thinkingOff", "thinkingMinimal", "thinkingLow", "thinkingMedium", "thinkingHigh", "thinkingXhigh", "bashMode"
 ];
-const optionalTokens = ["thinkingMax"];
+// Pi 1.7 tokens that fall back to another token when omitted (theme-tokens.js `fallback`).
+const optionalTokens = ["scrollbarTrack", "scrollbarThumb", "searchMatchBg", "searchMatchText", "thinkingMax"];
 const requiredNames = new Set(["everforest-tui-dark", "everforest-tui-light"]);
 const allowedTokens = new Set([...requiredTokens, ...optionalTokens]);
 const hexPattern = /^#[0-9a-fA-F]{6}$/;
